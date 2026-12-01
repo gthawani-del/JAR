@@ -24,7 +24,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="site-header" onKeyDown={event => {
+    <header className="site-header" data-homepage={pathname === '/' || undefined} onKeyDown={event => {
       if (event.key === 'Escape' && expanded) {
         close();
         menuButton.current?.focus();
