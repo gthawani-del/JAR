@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Compass, FlaskConical, ShieldCheck } from 'lucide-react';
 import { JarMark } from '@/components/brand/jar-mark';
 import { JarOpening } from './jar-opening';
 
 const stages = [
-  ['Assess', 'Prioritized use cases', 'Map the work, test data readiness, and agree which opportunity to pilot.'],
-  ['Design', 'Pilot design', 'Build around one workflow and compare results with the current process.'],
-  ['Deploy', 'Rollout plan and human oversight', 'Set who owns the system, what people review, and when to pause or expand.'],
-];
+  ['Assess', 'Prioritized use cases', 'Map the work, test data readiness, and agree which opportunity to pilot.', Compass],
+  ['Design', 'Pilot design', 'Build around one workflow and compare results with the current process.', FlaskConical],
+  ['Deploy', 'Rollout plan and human oversight', 'Set who owns the system, what people review, and when to pause or expand.', ShieldCheck],
+] as const;
 
 export function HomeHero() {
   return (
@@ -23,9 +23,9 @@ export function HomeHero() {
           </div>
           <div className="jar-home-art"><JarMark /></div>
           <ol className="jar-stages" aria-label="How JAR works">
-            {stages.map(([stage, title, detail]) => (
+            {stages.map(([stage, title, detail, Icon]) => (
               <li key={stage}>
-                <h2>{stage}</h2>
+                <h2><Icon size={25} aria-hidden="true" />{stage}</h2>
                 <strong>{title}</strong>
                 <p>{detail}</p>
               </li>

@@ -1,3 +1,4 @@
+import { AiReadiness } from '@/components/sections/ai-readiness';
 import { AiQuestions } from '@/components/sections/ai-questions';
 import { HomeHero } from '@/components/sections/home-hero';
 import { ExpertiseSection } from '@/components/sections/expertise-section';
@@ -9,6 +10,7 @@ export default function Home() {
   return (
     <>
       <HomeHero />
+      <AiReadiness />
       <AiQuestions />
       <ExpertiseSection />
       <StrategicEngagementsSection />

@@ -57,6 +57,8 @@ a { text-underline-offset: .24em; }
 .skip-link:focus { transform: none; }
 
 .site-header {
+  position: relative;
+  z-index: 6;
   --focus: var(--hero-gold);
   background: var(--ink);
   color: var(--hero-foreground);
@@ -249,10 +251,6 @@ a { text-underline-offset: .24em; }
 .footer-base { border-top: 1px solid #ffffff30; color: var(--hero-muted); padding-block: 1.1rem; font-size: .82rem; }
 
 @media (max-width: 56rem) {
-  .desktop-nav, .header-contact { display: none; }
-  .mobile-menu-button { display: grid; }
-  .mobile-nav:not([hidden]) { display: grid; padding-bottom: 1rem; }
-  .mobile-nav a { display: flex; min-height: 2.9rem; align-items: center; justify-content: space-between; border-top: 1px solid #ffffff30; }
   .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -333,7 +331,7 @@ a { text-underline-offset: .24em; }
 
 .jar-opening[data-motion] .jar-splash { position: sticky; top: var(--jar-header-height); }
 .jar-opening-home { scroll-margin-top: var(--jar-header-height); }
-.jar-opening[data-motion] .jar-opening-home { margin-top: calc(68svh - max(30rem, 100svh - var(--jar-header-height))); }
+.jar-opening[data-motion] .jar-opening-home { margin-top: calc(118svh - max(30rem, 100svh - var(--jar-header-height))); }
 
 .jar-splash-plane {
   position: absolute;
@@ -352,7 +350,7 @@ a { text-underline-offset: .24em; }
 }
 
 .jar-mark { width: 100%; height: auto; display: block; }
-.jar-splash-plane .jar-mark { width: min(59vw, 48svh, 26rem); }
+.jar-splash-plane .jar-mark { width: min(59vw, 48svh, 26rem); overflow: visible; }
 
 .jar-splash-copy {
   position: absolute;
@@ -406,7 +404,7 @@ a { text-underline-offset: .24em; }
 .jar-questions { background: var(--jar-surface); }
 .jar-questions h2 { font-size: clamp(2.45rem, 5vw, 5rem); }
 .jar-question-list { margin-top: 2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.jar-question-list li { border-top: 1px solid var(--jar-line); }
+.jar-question-list li { border: 1px solid var(--jar-line); }
 .jar-service-link {
   display: grid;
   gap: .45rem;
@@ -419,14 +417,13 @@ a { text-underline-offset: .24em; }
 .jar-service-name { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .jar-service-name svg { flex: none; color: var(--jar-accent); }
 .jar-service-link:hover strong { text-decoration: underline; }
-.jar-splash-plane .jar-mark { overflow: visible; }
 
 .service-deliverables div { border-top: 1px solid var(--border); padding-block: 1.2rem; }
 .service-deliverables dt { font-weight: 700; }
 .service-deliverables dd { margin-top: .25rem; color: var(--muted-foreground); }
 
 @media (max-width: 56rem) {
-  .jar-opening[data-motion] .jar-opening-home { margin-top: calc(56svh - max(30rem, 100svh - var(--jar-header-height))); }
+  .jar-opening[data-motion] .jar-opening-home { margin-top: calc(93svh - max(30rem, 100svh - var(--jar-header-height))); }
   .jar-home-grid { column-gap: 1.5rem; }
   .jar-splash-plane .jar-mark { width: min(61vw, 42svh, 19rem); }
 }
@@ -452,3 +449,163 @@ a { text-underline-offset: .24em; }
 }
 
 .jar-home-copy .jar-primary { scroll-margin-top: calc(var(--jar-header-height) + 1rem); }
+
+/* AI adoption stage and links share the J's graphite and brass palette. */
+.jar-readiness {
+  --focus: #f0ca90;
+  --gold: #f0ca90;
+  background: #152328;
+  color: #f6f4ed;
+}
+
+.jar-readiness-intro {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(1rem, 7vw, 6rem);
+  align-items: end;
+  margin-bottom: 2.5rem;
+}
+
+.jar-readiness-intro h2 {
+  font-size: clamp(2.65rem, 6vw, 6rem);
+  font-weight: 750;
+  letter-spacing: -.065em;
+  line-height: .99;
+}
+
+.jar-readiness-intro p, .jar-readiness-detail > p { color: #ccd6d5; max-width: 48ch; }
+.jar-readiness-control { min-width: 0; border: 0; padding: 0; }
+.jar-readiness-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid #526268; }
+.jar-readiness-steps label { cursor: pointer; min-width: 0; }
+.jar-readiness-steps label + label { border-left: 1px solid #526268; }
+.jar-readiness-steps label span {
+  display: flex;
+  gap: .65rem;
+  justify-content: center;
+  align-items: center;
+  min-height: 3.8rem;
+  padding: .75rem;
+  font-size: clamp(.85rem, 1.4vw, 1.08rem);
+  font-weight: 700;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.jar-readiness-steps label:hover span { background: #26373c; }
+.jar-readiness-steps input:checked + span { background: #26373c; color: #f0ca90; box-shadow: inset 0 -3px #f0ca90; }
+.jar-readiness-steps input:focus-visible + span { outline: 2px solid #f0ca90; outline-offset: -4px; }
+
+.jar-readiness-panel {
+  display: none;
+  grid-template-columns: 1fr 1.22fr;
+  gap: 0;
+  min-height: 27rem;
+  border: solid #526268;
+  border-width: 0 1px 1px;
+  background: #1b2a30;
+}
+
+.jar-readiness-control:has([value="explore"]:checked) #jar-stage-explore,
+.jar-readiness-control:has([value="pilot"]:checked) #jar-stage-pilot,
+.jar-readiness-control:has([value="integrate"]:checked) #jar-stage-integrate,
+.jar-readiness-control:has([value="scale"]:checked) #jar-stage-scale { display: grid; }
+
+.jar-readiness-visual {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  background: linear-gradient(151deg, #23333a 49.85%, #51605b 50%, #18282e 50.15%);
+  color: #e8bf84;
+}
+
+.jar-readiness-visual svg {
+  width: clamp(4.25rem, 13vw, 10.5rem);
+  height: auto;
+  animation: jar-stage-symbol .24s ease-out both;
+}
+
+@keyframes jar-stage-symbol {
+  from { opacity: .55; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.jar-readiness-detail { padding: clamp(1.2rem, 4.8vw, 4.5rem); }
+.jar-readiness-detail .jar-stage-condition { color: #f0ca90; font-size: .92rem; font-weight: 700; }
+.jar-readiness-detail h3 { font: 750 clamp(1.75rem, 3.5vw, 3.45rem)/1.04 Arial, sans-serif; letter-spacing: -.045em; margin: .65rem 0 .9rem; }
+.jar-stage-output { margin: 1.25rem 0 .5rem; border-top: 1px solid #526268; padding-top: .85rem; }
+.jar-stage-output p { color: #ccd6d5; }
+.jar-readiness-detail .text-link { color: #f0ca90; }
+
+.jar-service-link { height: 100%; padding: clamp(1rem, 2.3vw, 2rem); transition: background-color .2s ease; }
+.jar-service-link p { color: var(--jar-muted); margin-block: .15rem .8rem; font-size: .94rem; }
+.jar-service-icon { color: var(--jar-accent); margin-bottom: .65rem; }
+.jar-service-name { align-self: end; border-top: 1px solid var(--jar-line); padding-top: .75rem; font-weight: 700; }
+.jar-service-link:is(:hover, :focus-visible) { background: var(--jar-porcelain); }
+.jar-motion-link svg, .jar-primary svg, .jar-enter svg { transition: transform .2s ease; }
+.jar-motion-link:is(:hover, :focus-visible) .lucide-arrow-up-right,
+.jar-primary:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
+.jar-enter:is(:hover, :focus-visible) svg { transform: translateY(3px); }
+.jar-service-link:active, .jar-primary:active { opacity: .83; }
+.jar-stages h2 { display: flex; align-items: center; gap: .65rem; }
+.jar-stages h2 svg { color: var(--jar-accent); flex: none; }
+
+.desktop-services { position: relative; }
+.desktop-services summary {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  padding-block: .75rem;
+  font-size: .91rem;
+  list-style: none;
+  cursor: pointer;
+  color: var(--hero-muted);
+}
+.site-header[data-homepage] .desktop-services summary { color: var(--jar-muted); }
+
+.desktop-services summary::-webkit-details-marker, .mobile-services summary::-webkit-details-marker { display: none; }
+.desktop-services summary svg, .mobile-services summary svg { transition: transform .2s ease; }
+.desktop-services[open] summary svg, .mobile-services[open] summary svg { transform: rotate(180deg); }
+.desktop-services ul {
+  position: absolute;
+  top: 100%;
+  left: -1rem;
+  z-index: 8;
+  min-width: 18rem;
+  padding: .5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 35px #0002;
+}
+
+.site-header .desktop-services li a { display: block; padding: .75rem .7rem; color: var(--foreground); }
+.site-header .desktop-services li a:is(:hover, :focus-visible, [aria-current]) { background: var(--muted); }
+.mobile-services summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 2.9rem; border-top: 1px solid var(--jar-line); }
+.mobile-services a { padding-inline-start: 1rem; }
+
+.tech-patterns article { display: grid; align-items: start; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.2rem); padding-block: 1.75rem; border-top: 1px solid var(--border); }
+.tech-patterns article svg { margin-top: .35rem; color: var(--gold); }
+.tech-patterns h2 { font-size: clamp(1.6rem, 3vw, 2.8rem); line-height: 1.1; font-weight: 750; letter-spacing: -.04em; }
+.tech-patterns p { margin-top: .65rem; max-width: 64ch; color: var(--muted-foreground); }
+.tech-patterns .btn { margin-top: 1.25rem; }
+
+@media (max-width: 68rem) {
+  .desktop-nav, .header-contact { display: none; }
+  .mobile-menu-button { display: grid; }
+  .mobile-nav:not([hidden]) { display: grid; max-height: min(65svh, 35rem); overflow-y: auto; padding-bottom: 1rem; }
+  .mobile-nav a { display: flex; min-height: 2.9rem; align-items: center; justify-content: space-between; border-top: 1px solid #ffffff30; }
+}
+
+@media (max-width: 40rem) {
+  .jar-readiness-intro, .jar-readiness-panel { grid-template-columns: minmax(0, 1fr); }
+  .jar-readiness-steps label span { padding-inline: .28rem; gap: .25rem; flex-direction: column; }
+  .jar-readiness-steps svg { width: 17px; height: 17px; }
+  .jar-readiness-visual { min-height: 6.5rem; }
+  .jar-readiness-panel { min-height: 0; }
+}
+
+@supports not selector(:has(*)) {
+  .jar-readiness-steps { display: none; }
+  .jar-readiness-panel { display: grid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jar-readiness-visual svg, .jar-motion-link svg, .jar-primary svg, .jar-enter svg { animation: none; transition: none; transform: none; }
+}

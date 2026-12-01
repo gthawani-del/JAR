@@ -1,7 +1,9 @@
 export const siteNavigation = [
-  { label: 'Expertise', href: '/expertise' },
+  { label: 'Services', href: '/expertise' },
+  { label: 'Approach', href: '/approach' },
+  { label: 'Technologies', href: '/technologies' },
   { label: 'Sectors', href: '/sectors' },
-  { label: 'Intelligence', href: '/intelligence' },
+  { label: 'Insights', href: '/intelligence' },
   { label: 'Ask JAR', href: '/ask-jar' },
   { label: 'About', href: '/about' },
 ] as const;

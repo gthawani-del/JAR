@@ -38,6 +38,7 @@ export function JarOpening({ children }: { children: ReactNode }) {
 
       section.dataset.motion = '';
       const lenis = context.conditions.desktop ? new Lenis({ autoRaf: false, stopInertiaOnNavigate: true }) : undefined;
+      let entryTween: gsap.core.Tween | undefined;
       const tick = (time: number) => lenis?.raf(time * 1000);
       if (lenis) {
         lenis.on('scroll', ScrollTrigger.update);
@@ -72,10 +73,10 @@ export function JarOpening({ children }: { children: ReactNode }) {
       gsap.set(traces, { strokeDasharray: 1, strokeDashoffset: 1 });
 
       const draw = gsap.timeline()
-        .fromTo(fill, { opacity: 0 }, { opacity: 1, duration: .35, ease: 'power2.out' }, 1.02)
-        .fromTo(construction, { opacity: 0 }, { opacity: 1, duration: .2 }, 0)
+        .fromTo(fill, { opacity: 0 }, { opacity: 1, duration: .5, ease: 'power2.out' }, 1.88)
+        .fromTo(construction, { opacity: 0 }, { opacity: 1, duration: .32 }, 0)
         .to(progress, {
-          value: 1, duration: .95, ease: 'none',
+          value: 1, duration: 1.7, ease: 'power1.inOut',
           onUpdate: () => {
             gsap.set(traces, { strokeDashoffset: 1 - progress.value });
             traces.forEach((path, index) => {
@@ -84,28 +85,27 @@ export function JarOpening({ children }: { children: ReactNode }) {
               pens[index]?.setAttribute('cy', String(point.y));
             });
           },
-        }, .1)
-        .to(construction, { opacity: 0, duration: .26 }, 1.06);
+        }, .18)
+        .to(construction, { opacity: 0, duration: .43 }, 1.95);
 
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: () => `top ${header.offsetHeight}px`,
           end: () => '+=' + (destination.getBoundingClientRect().top - section.getBoundingClientRect().top),
-          scrub: true,
+          scrub: .32,
           invalidateOnRefresh: true,
-          onEnter: () => { draw.progress(1); },
           onUpdate: self => {
-            if (self.progress > 0 && draw.progress() < 1) draw.progress(1);
+            if (self.progress > .4 && draw.progress() < 1) draw.timeScale(1.6);
             link.inert = self.progress > .38;
           },
         },
       });
 
       reveal
-        .to('.jar-splash-copy', { opacity: 0, y: -22, duration: .35, ease: 'power2.inOut' }, 0)
-        .to(upper, { xPercent: 36, yPercent: -108, duration: .86, ease: 'power2.inOut' }, .14)
-        .to(lower, { xPercent: -36, yPercent: 108, duration: .86, ease: 'power2.inOut' }, .14)
+        .to('.jar-splash-copy', { opacity: 0, y: -22, duration: .32, ease: 'power2.inOut' }, .1)
+        .to(upper, { xPercent: 36, yPercent: -108, duration: .78, ease: 'power2.inOut' }, .22)
+        .to(lower, { xPercent: -36, yPercent: 108, duration: .78, ease: 'power2.inOut' }, .22)
         .fromTo(homeArt, { opacity: 0 }, { opacity: 1, duration: .2, ease: 'power1.out' }, .8);
 
       function focusDestination() {
@@ -122,11 +122,18 @@ export function JarOpening({ children }: { children: ReactNode }) {
           focusDestination();
         };
         if (lenis) {
-          lenis.scrollTo(destination, { duration: 1.15, onComplete: finish });
+          lenis.scrollTo(destination, { duration: 2.1, easing: t => t * t * (3 - 2 * t), onComplete: finish });
         } else {
-          destination.scrollIntoView({ behavior: 'smooth' });
-          focusDestination();
-          navigatingToHome = false;
+          const position = { y: window.scrollY };
+          const destinationY = window.scrollY + destination.getBoundingClientRect().top - (header?.offsetHeight ?? 0);
+          entryTween?.kill();
+          entryTween = gsap.to(position, {
+            y: destinationY,
+            duration: 1.85,
+            ease: 'power2.inOut',
+            onUpdate: () => window.scrollTo({ top: position.y, behavior: 'instant' }),
+            onComplete: finish,
+          });
         }
       }
 
@@ -139,11 +146,21 @@ export function JarOpening({ children }: { children: ReactNode }) {
         ScrollTrigger.update();
       }
 
+      function interruptEntry() {
+        if (entryTween?.isActive()) entryTween.kill();
+        navigatingToHome = false;
+      }
+
       link.addEventListener('click', enterHome);
+      window.addEventListener('wheel', interruptEntry, { passive: true });
+      window.addEventListener('touchstart', interruptEntry, { passive: true });
       destination.addEventListener('focusin', revealForFocus);
 
       return () => {
         link.removeEventListener('click', enterHome);
+        window.removeEventListener('wheel', interruptEntry);
+        window.removeEventListener('touchstart', interruptEntry);
+        entryTween?.kill();
         destination.removeEventListener('focusin', revealForFocus);
         link.inert = false;
         observer.disconnect();
