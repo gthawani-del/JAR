@@ -406,23 +406,24 @@ a { text-underline-offset: .24em; }
 .jar-questions { background: var(--jar-surface); }
 .jar-questions h2 { font-size: clamp(2.45rem, 5vw, 5rem); }
 .jar-question-list { margin-top: 2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.jar-question-list details { border-bottom: 1px solid var(--jar-line); }
-.jar-question-list summary {
-  min-height: 3.65rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: clamp(1rem, 1.5vw, 1.22rem);
-  list-style: none;
+.jar-question-list li { border-top: 1px solid var(--jar-line); }
+.jar-service-link {
+  display: grid;
+  gap: .45rem;
+  padding-block: 1.15rem;
+  min-height: 3rem;
 }
-.jar-question-list summary::-webkit-details-marker { display: none; }
-.jar-question-list summary svg { flex: none; color: var(--jar-accent); transition: transform .2s ease; }
-.jar-question-list [open] summary svg { transform: rotate(45deg); }
-.jar-question-answer { padding-bottom: .85rem; color: var(--jar-muted); }
-.jar-question-answer a { margin-top: .35rem; color: var(--jar-text); }
+
+.jar-service-context { color: var(--jar-muted); font-size: .84rem; }
+.jar-service-link strong { font-size: clamp(1.1rem, 1.8vw, 1.45rem); line-height: 1.25; }
+.jar-service-name { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.jar-service-name svg { flex: none; color: var(--jar-accent); }
+.jar-service-link:hover strong { text-decoration: underline; }
+.jar-splash-plane .jar-mark { overflow: visible; }
+
+.service-deliverables div { border-top: 1px solid var(--border); padding-block: 1.2rem; }
+.service-deliverables dt { font-weight: 700; }
+.service-deliverables dd { margin-top: .25rem; color: var(--muted-foreground); }
 
 @media (max-width: 56rem) {
   .jar-opening[data-motion] .jar-opening-home { margin-top: calc(56svh - max(30rem, 100svh - var(--jar-header-height))); }

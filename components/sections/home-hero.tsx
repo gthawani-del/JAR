@@ -4,9 +4,9 @@ import { JarMark } from '@/components/brand/jar-mark';
 import { JarOpening } from './jar-opening';
 
 const stages = [
-  ['Assess', 'Prioritized use cases', 'Screen opportunities by business value and readiness.'],
-  ['Design', 'Pilot design', 'Define the workflow, success criteria, and test scope.'],
-  ['Deploy', 'Rollout plan and human oversight', 'Set ownership, monitoring, and escalation before rollout.'],
+  ['Assess', 'Prioritized use cases', 'Map the work, test data readiness, and agree which opportunity to pilot.'],
+  ['Design', 'Pilot design', 'Build around one workflow and compare results with the current process.'],
+  ['Deploy', 'Rollout plan and human oversight', 'Set who owns the system, what people review, and when to pause or expand.'],
 ];
 
 export function HomeHero() {
@@ -16,7 +16,7 @@ export function HomeHero() {
         <div className="container jar-home-grid">
           <div className="jar-home-copy">
             <h1 tabIndex={-1}>From AI strategy to working systems.</h1>
-            <p>JAR helps organizations decide where to use AI, design a pilot, and plan a responsible rollout.</p>
+            <p>JAR is an AI consultancy for organizations deciding what to build, how to prove it works, and how to run it responsibly.</p>
             <Link href="/contact" className="btn jar-primary">
               Discuss your AI priorities <ArrowUpRight size={17} aria-hidden="true" />
             </Link>

@@ -1,6 +1,8 @@
 import { useId } from 'react';
 
 // Option A's shallow return, square baseline, and slanted terminal.
+export const jarCut = { rise: 43, run: 92 };
+
 export const jarMarkPath = 'M236 0H348V343C348 376 323 400 289 400H0V304L92 261V321H210C227 321 236 312 236 293Z';
 
 export function JarMark({ trace = false }: { trace?: boolean }) {
@@ -24,7 +26,13 @@ export function JarMark({ trace = false }: { trace?: boolean }) {
         <path d={jarMarkPath} fill={`url(#${id})`} />
         <path d={jarMarkPath} fill={`url(#${id}-grain)`} />
       </g>
-      {trace && <path data-jar-trace d={jarMarkPath} pathLength="1" fill="none" stroke="#96703f" strokeWidth="1.6" vectorEffect="non-scaling-stroke" opacity="0" />}
+      {trace && (
+        <g opacity="0" data-jar-construction fill="none" stroke="var(--jar-accent)">
+          <path d="M236 -18V310M348 -18V343M-18 400H366M-18 312L113 251" strokeWidth="1" opacity=".36" vectorEffect="non-scaling-stroke" />
+          <path data-jar-trace d={jarMarkPath} pathLength="1" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+          <circle data-jar-pen cx="236" cy="0" r="4" fill="var(--jar-accent)" stroke="none" />
+        </g>
+      )}
     </svg>
   );
 }

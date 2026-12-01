@@ -5,7 +5,7 @@ import { ArrowDown } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { JarMark } from '@/components/brand/jar-mark';
+import { JarMark, jarCut } from '@/components/brand/jar-mark';
 
 export function JarOpening({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export function JarOpening({ children }: { children: ReactNode }) {
         section.style.setProperty('--jar-header-height', `${header.offsetHeight}px`);
         const { clientWidth: width, clientHeight: height } = stage;
         const { width: markWidth, height: markHeight } = mark.getBoundingClientRect();
-        const angle = 43 / 92;
+        const angle = jarCut.rise / jarCut.run;
         // Pass the seam through the tip using the same slope as the mark's diagonal.
         const tipX = (width - markWidth) / 2 + markWidth * (92 / 348);
         const tipY = (height - markHeight) / 2 + markHeight * (261 / 400);
@@ -63,14 +63,29 @@ export function JarOpening({ children }: { children: ReactNode }) {
       const observer = new ResizeObserver(sizeCut);
       observer.observe(stage);
       observer.observe(header);
-      const trace = stage.querySelectorAll('[data-jar-trace]');
+      const traces = [...stage.querySelectorAll<SVGPathElement>('[data-jar-trace]')];
+      const pens = [...stage.querySelectorAll<SVGCircleElement>('[data-jar-pen]')];
+      const lengths = traces.map(path => path.getTotalLength());
+      const progress = { value: 0 };
+      const construction = stage.querySelectorAll('[data-jar-construction]');
       const fill = stage.querySelectorAll('[data-jar-fill]');
+      gsap.set(traces, { strokeDasharray: 1, strokeDashoffset: 1 });
+
       const draw = gsap.timeline()
-        .fromTo(fill, { opacity: .14 }, { opacity: 1, duration: .56, ease: 'power2.out' }, .28)
-        .fromTo(trace, { opacity: 1, strokeDasharray: 1, strokeDashoffset: 1 }, {
-          opacity: 1, strokeDashoffset: 0, duration: .65, ease: 'power2.inOut',
-        }, 0)
-        .to(trace, { opacity: 0, duration: .2 }, .64);
+        .fromTo(fill, { opacity: 0 }, { opacity: 1, duration: .35, ease: 'power2.out' }, 1.02)
+        .fromTo(construction, { opacity: 0 }, { opacity: 1, duration: .2 }, 0)
+        .to(progress, {
+          value: 1, duration: .95, ease: 'none',
+          onUpdate: () => {
+            gsap.set(traces, { strokeDashoffset: 1 - progress.value });
+            traces.forEach((path, index) => {
+              const point = path.getPointAtLength(lengths[index] * progress.value);
+              pens[index]?.setAttribute('cx', String(point.x));
+              pens[index]?.setAttribute('cy', String(point.y));
+            });
+          },
+        }, .1)
+        .to(construction, { opacity: 0, duration: .26 }, 1.06);
 
       const reveal = gsap.timeline({
         scrollTrigger: {
