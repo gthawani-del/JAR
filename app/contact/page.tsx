@@ -1,2 +1,20 @@
-import { PageHero } from '@/components/sections/page-hero';import{ContactForm}from'@/components/forms/contact-form';
-export default function ContactPage(){return <><PageHero eyebrow="Contact" title="Let’s connect." body="Share your strategic challenge and the JAR team will review the best path forward."/><section className="container max-w-3xl"><ContactForm/></section></>}
+import type { Metadata } from 'next';
+import { PageHero } from '@/components/sections/page-hero';
+import { ContactForm } from '@/components/forms/contact-form';
+
+export const metadata: Metadata = { title: 'Contact' };
+
+export default function ContactPage() {
+  return (
+    <>
+      <PageHero eyebrow="Contact" title="Let’s connect." body="Tell us what you’re working on, where you need support and what you’d like to achieve." />
+      <section className="container section-body workspace-grid">
+        <ContactForm />
+        <aside className="contact-aside">
+          <h2>Advisory inquiries</h2>
+          <p>We work with governments and organizations on strategy, research, AI and digital transformation.</p>
+        </aside>
+      </section>
+    </>
+  );
+}

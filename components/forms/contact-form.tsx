@@ -1,3 +1,63 @@
 'use client';
-import{useState}from'react';
-export function ContactForm(){const[done,setDone]=useState(false);async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const fd=new FormData(e.currentTarget);await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(fd))});setDone(true)}if(done)return <div className="panel p-8"><h2 className="serif text-4xl">Thank you.</h2><p className="mt-4 text-[var(--muted-foreground)]">Your inquiry has been received for advisory review.</p></div>;return <form onSubmit={submit} className="panel grid gap-4 p-8"><input name="name" required placeholder="Name" className="rounded-md border border-[var(--border)] bg-transparent p-4"/><input name="email" required type="email" placeholder="Email" className="rounded-md border border-[var(--border)] bg-transparent p-4"/><input name="company" placeholder="Company" className="rounded-md border border-[var(--border)] bg-transparent p-4"/><textarea name="message" required placeholder="Message" rows={5} className="rounded-md border border-[var(--border)] bg-transparent p-4"/><input type="hidden" name="source" value="contact"/><button className="btn btn-primary">Submit Inquiry</button></form>}
+
+import { useRef, useState, type FormEvent } from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
+
+export function ContactForm() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'failed' | 'sent'>('idle');
+  const pending = useRef(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current) return;
+
+    const values = new FormData(event.currentTarget);
+    const body = {
+      name: String(values.get('name')).trim(),
+      email: String(values.get('email')).trim(),
+      company: String(values.get('company')).trim() || undefined,
+      message: String(values.get('message')).trim(),
+      source: 'contact',
+    };
+
+    pending.current = true;
+    setStatus('sending');
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      setStatus(res.ok ? 'sent' : 'failed');
+    } catch {
+      setStatus('failed');
+    } finally {
+      pending.current = false;
+    }
+  }
+
+  return (
+    <div className="form-surface">
+      {status === 'sent' ? (
+        <div role="status" className="form-success">
+          <Check size={24} aria-hidden="true" />
+          <h2>Inquiry received.</h2>
+          <p>Your message has been submitted for advisory review.</p>
+        </div>
+      ) : (
+        <form method="post" onSubmit={submit}>
+          <fieldset disabled={status === 'sending'}>
+            <div className="form-pair">
+              <label className="field">Name<input name="name" autoComplete="name" required minLength={2} maxLength={120} /></label>
+              <label className="field">Work email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+            </div>
+            <label className="field">Organization <span>(optional)</span><input name="company" autoComplete="organization" maxLength={160} /></label>
+            <label className="field">How can we help?<textarea name="message" required minLength={3} maxLength={4000} rows={5} /></label>
+            {status === 'failed' && <p className="form-error" role="alert">We couldn’t send your inquiry. Your entries are still here. Please try again.</p>}
+            <button className="btn btn-primary" type="submit">{status === 'sending' ? 'Sending inquiry…' : 'Send inquiry'} <ArrowUpRight size={17} /></button>
+          </fieldset>
+        </form>
+      )}
+    </div>
+  );
+}

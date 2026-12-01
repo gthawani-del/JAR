@@ -1,3 +1,20 @@
+import type { Metadata } from 'next';
 import { AskJarConsole } from '@/components/forms/ask-jar-console';
-export default function AskJarPage({searchParams}:{searchParams:Promise<{q?:string}>}){return <Ask searchParams={searchParams}/>}
-async function Ask({searchParams}:{searchParams:Promise<{q?:string}>}){const sp=await searchParams;return <section className="container py-10"><div className="mb-8"><p className="eyebrow">Ask JAR Intelligence</p><h1 className="serif mt-5 text-6xl leading-none">Premium advisory intelligence console.</h1><p className="mt-5 max-w-2xl text-[var(--muted-foreground)]">Explore strategic questions through a structured conversation experience built for complex, regulated and high-stakes environments.</p></div><AskJarConsole initialQuestion={sp.q}/></section>}
+import { PageHero } from '@/components/sections/page-hero';
+import { prompts } from '@/lib/cms/data';
+
+export const metadata: Metadata = { title: 'Ask JAR' };
+
+export default async function AskJarPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; example?: string | string[] }> }) {
+  const { q, example } = await searchParams;
+  const draft = typeof q === 'string' ? q.slice(0, 4000) : prompts[Number(example) - 1];
+
+  return (
+    <>
+      <PageHero eyebrow="Ask JAR" title="Submit a strategic question." body="Share a decision you’re working through. Add your contact details if you’d like the advisory team to follow up." />
+      <section className="container section-body">
+        <AskJarConsole key={draft} initialQuestion={draft} />
+      </section>
+    </>
+  );
+}

@@ -1,4 +1,114 @@
 'use client';
-import{useCallback,useEffect,useRef,useState}from'react';import{Send,Sparkles}from'lucide-react';import{prompts}from'@/lib/cms/data';
-type Msg={id:string;role:'user'|'assistant';content:string};
-export function AskJarConsole({initialQuestion}:{initialQuestion?:string}){const[messages,setMessages]=useState<Msg[]>([{id:'intro',role:'assistant',content:'Welcome to Ask JAR. Submit a strategic question to begin an advisory intelligence conversation.'}]);const[conversationId,setConversationId]=useState<string>();const[text,setText]=useState(initialQuestion??'');const[name,setName]=useState('');const[email,setEmail]=useState('');const[company,setCompany]=useState('');const[busy,setBusy]=useState(false);const autoSent=useRef(false);const send=useCallback(async(message=text)=>{if(!message.trim())return;setBusy(true);setText('');const res=await fetch('/api/ask-jar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({conversationId,message,name:name||undefined,email:email||undefined,company:company||undefined})});const data=await res.json();setConversationId(data.conversation.id);setMessages(prev=>[...prev,...data.messages]);setBusy(false)},[company,conversationId,email,name,text]);useEffect(()=>{if(initialQuestion&&!autoSent.current){autoSent.current=true;send(initialQuestion)}},[initialQuestion,send]);return <div className="console grid min-h-[640px] gap-0 overflow-hidden lg:grid-cols-[1fr_360px]"><div className="flex flex-col p-6"><div className="border-b border-[var(--gold)]/30 pb-4"><p className="gold text-xs font-black uppercase tracking-widest">Conversation Console</p><h2 className="serif mt-2 text-3xl">Ask JAR</h2></div><div className="flex-1 space-y-4 overflow-auto py-6">{messages.map(m=><div key={m.id} className={m.role==='user'?'ml-auto max-w-2xl rounded-lg border border-[var(--gold)]/40 bg-[var(--gold)]/10 p-4':'max-w-2xl rounded-lg border border-white/10 bg-white/5 p-4'}><p className="mb-2 text-xs font-black uppercase text-[var(--gold)]">{m.role==='user'?'You':'JAR Intelligence'}</p><p className="leading-7 text-stone-100">{m.content}</p></div>)}{busy&&<div className="text-sm text-stone-400">JAR Intelligence is structuring the response…</div>}</div><form onSubmit={e=>{e.preventDefault();send()}} className="flex gap-3 border-t border-[var(--gold)]/30 pt-4"><textarea value={text} onChange={e=>setText(e.target.value)} rows={2} className="min-w-0 flex-1 rounded-md border border-[var(--gold)]/50 bg-black/20 p-4 outline-none" placeholder="Ask a strategic question..."/><button className="btn btn-primary self-end" disabled={busy}>Send <Send size={16}/></button></form></div><aside className="border-t border-[var(--gold)]/30 p-6 lg:border-l lg:border-t-0"><div className="rounded-lg border border-[var(--gold)]/40 p-5"><p className="gold text-xs font-black uppercase">Lead Capture</p><p className="mt-3 text-sm leading-6 text-stone-300">Share details to route this conversation for advisory review.</p><input value={name} onChange={e=>setName(e.target.value)} placeholder="Name" className="mt-4 w-full rounded-md border border-[var(--gold)]/40 bg-transparent p-3"/><input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" type="email" className="mt-3 w-full rounded-md border border-[var(--gold)]/40 bg-transparent p-3"/><input value={company} onChange={e=>setCompany(e.target.value)} placeholder="Company optional" className="mt-3 w-full rounded-md border border-[var(--gold)]/40 bg-transparent p-3"/></div><p className="gold mt-6 text-xs font-black uppercase">Suggested prompts</p><div className="mt-3 space-y-3">{prompts.map(p=><button key={p} onClick={()=>send(p)} className="flex w-full items-center justify-between rounded-md border border-[var(--gold)]/35 p-3 text-left text-sm">{p}<Sparkles className="gold" size={14}/></button>)}</div></aside></div>}
+
+import { useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { prompts } from '@/lib/cms/data';
+import { askJarSchema } from '@/lib/validation/ask-jar';
+
+type Receipt = { question: string; followUp: boolean };
+
+export function AskJarConsole({ initialQuestion = '' }: { initialQuestion?: string }) {
+  const [question, setQuestion] = useState(initialQuestion);
+  const [receipt, setReceipt] = useState<Receipt>();
+  const [followUp, setFollowUp] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const questionField = useRef<HTMLTextAreaElement>(null);
+  const pending = useRef(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current) return;
+    setError('');
+
+    const fields = new FormData(event.currentTarget);
+    const parsed = askJarSchema.safeParse({
+      message: question.trim(),
+      name: followUp ? String(fields.get('name')).trim() : undefined,
+      email: followUp ? String(fields.get('email')).trim() : undefined,
+      company: followUp ? String(fields.get('company')).trim() || undefined : undefined,
+    });
+    if (!parsed.success) {
+      setError('Check your question and any contact details, then try again.');
+      return;
+    }
+
+    pending.current = true;
+    setBusy(true);
+    try {
+      const response = await fetch('/api/ask-jar', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(parsed.data),
+      });
+      if (!response.ok) throw new Error('Submission failed');
+
+      const { conversation, lead } = await response.json();
+      if (typeof conversation?.id !== 'string') throw new Error('Invalid receipt');
+      setReceipt({ question: parsed.data.message, followUp: Boolean(lead) });
+      setQuestion('');
+      setFollowUp(false);
+    } catch {
+      setError('We couldn’t submit your question. Your entries are still here. Please try again.');
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
+  function selectPrompt(prompt: string) {
+    setQuestion(prompt);
+    setReceipt(undefined);
+    setError('');
+    requestAnimationFrame(() => questionField.current?.focus());
+  }
+
+  return (
+    <div className="workspace-grid">
+      <div className="form-surface">
+        {receipt ? (
+          <div className="form-success" role="status">
+            <Check size={24} aria-hidden="true" />
+            <h2>Question submitted.</h2>
+            <p>{receipt.followUp ? 'Your contact details were included for advisory follow-up.' : 'Your question has been recorded.'}</p>
+            <blockquote>{receipt.question}</blockquote>
+            <button type="button" className="btn btn-outline" onClick={() => selectPrompt('')}>Ask another question <ArrowRight size={17} /></button>
+          </div>
+        ) : (
+          <form method="post" onSubmit={submit}>
+            <fieldset disabled={busy}>
+              <label className="field">
+                Your strategic question
+                <textarea ref={questionField} value={question} onChange={event => setQuestion(event.target.value)} aria-describedby="ask-hint" rows={5} minLength={3} maxLength={4000} required />
+              </label>
+              <p id="ask-hint" className="field-hint">Include the decision you’re facing and any context you’re comfortable sharing.</p>
+              <label className="contact-opt-in">
+                <input type="checkbox" checked={followUp} onChange={event => setFollowUp(event.target.checked)} />
+                I’d like JAR to follow up with me
+              </label>
+              {followUp && (
+                <div className="contact-details">
+                  <div className="form-pair">
+                    <label className="field">Name<input name="name" autoComplete="name" required minLength={2} maxLength={120} /></label>
+                    <label className="field">Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+                  </div>
+                  <label className="field">Organization <span>(optional)</span><input name="company" autoComplete="organization" maxLength={160} /></label>
+                </div>
+              )}
+              {error && <p className="form-error" role="alert">{error}</p>}
+              <button className="btn btn-primary" type="submit">{busy ? 'Submitting question…' : 'Submit question'} <ArrowUpRight size={17} /></button>
+            </fieldset>
+          </form>
+        )}
+      </div>
+      <aside className="prompt-list">
+        <h2>Example questions</h2>
+        {prompts.map(prompt => (
+          <button key={prompt} type="button" disabled={busy} onClick={() => selectPrompt(prompt)}>
+            {prompt}<ArrowRight size={18} />
+          </button>
+        ))}
+      </aside>
+    </div>
+  );
+}

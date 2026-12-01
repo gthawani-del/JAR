@@ -1,2 +1,19 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { PageHero } from '@/components/sections/page-hero';
-export default function AboutPage(){return <><PageHero eyebrow="About JAR" title="Advisory intelligence for a changing world." body="JAR Advisory partners with governments, enterprises and visionary leaders navigating regulated, complex and high-stakes environments."/><section className="container grid gap-5 md:grid-cols-3">{['Strategic','Institutional','Trustworthy'].map(x=><article className="panel p-7" key={x}><h2 className="serif text-3xl">{x}</h2><p className="mt-4 text-[var(--muted-foreground)]">Built for decisions where policy, systems and public impact matter.</p></article>)}</section></>}
+
+export const metadata: Metadata = { title: 'About' };
+
+export default function AboutPage() {
+  return (
+    <>
+      <PageHero eyebrow="About JAR" title="Strategic advisory for complex environments." body="JAR Advisory works with governments and organizations navigating decisions at the intersection of policy, technology and public trust." />
+      <section className="container section-body reading">
+        <h2>How we work</h2>
+        <p>We frame the decision, identify the evidence and constraints that matter, and turn that analysis into options an organization can act on.</p>
+        <Link className="btn btn-primary" href="/contact">Let’s connect <ArrowUpRight size={17} /></Link>
+      </section>
+    </>
+  );
+}
