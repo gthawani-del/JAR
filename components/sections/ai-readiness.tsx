@@ -6,6 +6,7 @@ const chapters = [
     id: 'explore',
     label: 'Explore',
     title: 'Choose a problem worth solving.',
+    decision: 'Decide what to pilot first',
     condition: 'You have ideas. The priority is still open.',
     description: 'Review the work your teams do today. Identify where delays, inconsistent decisions, or repetitive effort create a measurable problem.',
     output: 'A baseline, a shortlist, and one use case to test.',
@@ -17,6 +18,7 @@ const chapters = [
     id: 'pilot',
     label: 'Pilot',
     title: 'Prove the workflow on real examples.',
+    decision: 'Test the pilot against today’s process',
     condition: 'You have a use case and need evidence.',
     description: 'Test a small workflow against representative inputs, including the awkward cases. Compare the pilot with the current process before committing to wider use.',
     output: 'A pilot design, evaluation criteria, and a rollout decision.',
@@ -28,6 +30,7 @@ const chapters = [
     id: 'integrate',
     label: 'Integrate',
     title: 'Fit AI into the way teams work.',
+    decision: 'Make the pilot usable in daily work',
     condition: 'A pilot works and must fit your existing systems.',
     description: 'Connect data sources and permissions, define the points that need human review, and give teams a fallback when the system is uncertain or unavailable.',
     output: 'An integration design, review paths, and a recovery plan.',
@@ -39,6 +42,7 @@ const chapters = [
     id: 'scale',
     label: 'Scale',
     title: 'Expand with clear ownership.',
+    decision: 'Agree when and how to expand',
     condition: 'AI is in use and needs consistent controls.',
     description: 'Assign responsibility for quality, exceptions, and incidents. Review performance against agreed criteria before expanding to new teams or workflows.',
     output: 'A rollout plan, monitoring responsibilities, and escalation steps.',
@@ -67,16 +71,17 @@ export function AiReadiness({ heading = 'Where are you with AI?' }: { heading?: 
             ))}
           </div>
           <div className="jar-readiness-panels">
-            {chapters.map(({ id, title, condition, description, output, href, link, Icon }) => (
+            {chapters.map(({ id, title, condition, description, output, href, link, decision }) => (
               <div className="jar-readiness-panel" id={`jar-stage-${id}`} key={id}>
-                <div className="jar-readiness-visual" aria-hidden="true">
-                  <Icon size={105} strokeWidth={.85} />
-                </div>
                 <div className="jar-readiness-detail">
                   <p className="jar-stage-condition">{condition}</p>
                   <h3>{title}</h3>
                   <p>{description}</p>
-                  <div className="jar-stage-output"><strong>What you get</strong><p>{output}</p></div>
+                </div>
+                <div className="jar-stage-output">
+                  <p className="eyebrow">Next decision</p>
+                  <strong>{decision}</strong>
+                  <p>{output}</p>
                   <Link className="text-link jar-motion-link" href={href}>{link}<ArrowUpRight size={17} aria-hidden="true" /></Link>
                 </div>
               </div>

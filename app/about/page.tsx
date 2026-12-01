@@ -8,11 +8,11 @@ export const metadata: Metadata = { title: 'About' };
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="About JAR" title="Strategic advisory for complex environments." body="JAR Advisory works with governments and organizations navigating decisions at the intersection of policy, technology and public trust." />
+      <PageHero eyebrow="About JAR" title="An AI consultancy for enterprises and public institutions." body="JAR helps teams decide where AI can improve their work and how to test it before committing to a wider rollout." />
       <section className="container section-body reading">
         <h2>How we work</h2>
-        <p>We frame the decision, identify the evidence and constraints that matter, and turn that analysis into options an organization can act on.</p>
-        <Link className="btn btn-primary" href="/contact">Let’s connect <ArrowUpRight size={17} /></Link>
+        <p>We start with the people who own a workflow. Together we identify what slows it down, what evidence a pilot needs, and which decisions should stay with people.</p>
+        <Link className="btn btn-primary" href="/approach">Explore our approach <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </section>
     </>
   );

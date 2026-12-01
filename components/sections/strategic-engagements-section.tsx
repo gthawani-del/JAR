@@ -7,20 +7,23 @@ export function StrategicEngagementsSection({ full = false }: { full?: boolean }
 
   return (
     <section className="sector-band">
-      <div className="container section-space">
-        <div className="section-heading">
-          <div><p className="eyebrow">Sectors</p><h2>{full ? 'Areas of focus.' : 'Where we work.'}</h2></div>
-          {!full && <Link className="text-link" href="/sectors">All sectors <ArrowUpRight size={17} /></Link>}
+      <div className="container section-space jar-sector-layout">
+        <div className="section-intro">
+          <p className="eyebrow">Sectors</p>
+          <h2>{full ? 'Areas of focus' : 'Where we work'}</h2>
+          {!full && <Link className="text-link jar-motion-link" href="/sectors">All sectors <ArrowUpRight size={17} aria-hidden="true" /></Link>}
         </div>
-        <div className="feature-grid">
+        <ul className="jar-sector-list">
           {items.map(({ slug, title, summary }) => (
-            <Link className="feature-link" href={'/sectors/' + slug} key={slug}>
-              <ArrowUpRight size={20} className="feature-arrow" aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{summary}</p>
-            </Link>
+            <li key={slug}>
+              <Link className="jar-sector-link jar-motion-link" href={'/sectors/' + slug}>
+                <h3>{title}</h3>
+                <p>{summary}</p>
+                <ArrowUpRight size={19} aria-hidden="true" />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

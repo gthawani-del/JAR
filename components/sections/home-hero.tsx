@@ -1,13 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, Compass, FlaskConical, ShieldCheck } from 'lucide-react';
-import { JarMark } from '@/components/brand/jar-mark';
+import { ArrowUpRight } from 'lucide-react';
 import { JarOpening } from './jar-opening';
-
-const stages = [
-  ['Assess', 'Prioritized use cases', 'Map the work, test data readiness, and agree which opportunity to pilot.', Compass],
-  ['Design', 'Pilot design', 'Build around one workflow and compare results with the current process.', FlaskConical],
-  ['Deploy', 'Rollout plan and human oversight', 'Set who owns the system, what people review, and when to pause or expand.', ShieldCheck],
-] as const;
 
 export function HomeHero() {
   return (
@@ -15,22 +9,17 @@ export function HomeHero() {
       <section className="jar-home-hero">
         <div className="container jar-home-grid">
           <div className="jar-home-copy">
+            <p className="eyebrow">AI consulting for enterprises and public institutions</p>
             <h1 tabIndex={-1}>From AI strategy to working systems.</h1>
-            <p>JAR is an AI consultancy for organizations deciding what to build, how to prove it works, and how to run it responsibly.</p>
-            <Link href="/contact" className="btn jar-primary">
-              Discuss your AI priorities <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
+            <p>Choose where AI can improve a workflow, prove it in a pilot, and put it into use with clear human oversight.</p>
+            <div className="actions">
+              <Link href="/contact" className="btn jar-primary">Discuss your AI priorities <ArrowUpRight size={17} aria-hidden="true" /></Link>
+              <Link href="/approach" className="text-link jar-motion-link">How we work <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            </div>
           </div>
-          <div className="jar-home-art"><JarMark /></div>
-          <ol className="jar-stages" aria-label="How JAR works">
-            {stages.map(([stage, title, detail, Icon]) => (
-              <li key={stage}>
-                <h2><Icon size={25} aria-hidden="true" />{stage}</h2>
-                <strong>{title}</strong>
-                <p>{detail}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="jar-home-art">
+            <Image src="/brand/working-session.webp" alt="Two colleagues reviewing a document together at a worktable." width={1248} height={936} priority unoptimized />
+          </div>
         </div>
       </section>
     </JarOpening>

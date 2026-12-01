@@ -11,12 +11,12 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const topics = aiServices.map(({ slug, title }) => ({ slug, title }));
   return (
     <>
-      <PageHero eyebrow="Contact" title="Let’s connect." body="Tell us what you’re working on, where you need support and what you’d like to achieve." />
+      <PageHero eyebrow="Contact" title="Discuss your AI priorities." body="Tell us which workflow you want to improve, what you’ve tried and what you need to decide next." />
       <section className="container section-body workspace-grid">
         <ContactForm key={selected} topics={topics} initialService={selected} />
         <aside className="contact-aside">
           <h2>Advisory inquiries</h2>
-          <p>We work with governments and organizations on strategy, research, AI and digital transformation.</p>
+          <p>We can help you choose a use case, test one in a pilot or plan how to integrate and govern an existing system.</p>
         </aside>
       </section>
     </>
