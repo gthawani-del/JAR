@@ -11,12 +11,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid lead' }, { status: 400 });
   }
 
+  const { service, ...leadFields } = parsed.data;
   const ip_hash = await hashIp(requestIp(request));
   const supabase = createServiceRoleClient();
   const { data: lead, error } = await supabase
     .from('leads')
     .insert({
-      ...parsed.data,
+      ...leadFields,
+      ...(service ? { metadata: { service } } : {}),
       status: 'new',
       ip_hash,
       user_agent: request.headers.get('user-agent'),

@@ -2,8 +2,14 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
+import type { AiServiceSlug } from '@/lib/cms/ai-services';
 
-export function ContactForm() {
+type Props = {
+  topics: { slug: AiServiceSlug; title: string }[];
+  initialService?: AiServiceSlug;
+};
+
+export function ContactForm({ topics, initialService }: Props) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'failed' | 'sent'>('idle');
   const pending = useRef(false);
 
@@ -18,6 +24,7 @@ export function ContactForm() {
       company: String(values.get('company')).trim() || undefined,
       message: String(values.get('message')).trim(),
       source: 'contact',
+      service: values.get('service') || undefined,
     };
 
     pending.current = true;
@@ -52,6 +59,12 @@ export function ContactForm() {
               <label className="field">Work email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
             </div>
             <label className="field">Organization <span>(optional)</span><input name="company" autoComplete="organization" maxLength={160} /></label>
+            <label className="field">Service <span>(optional)</span>
+              <select name="service" defaultValue={initialService ?? ''}>
+                <option value="">General inquiry</option>
+                {topics.map(({ slug, title }) => <option value={slug} key={slug}>{title}</option>)}
+              </select>
+            </label>
             <label className="field">How can we help?<textarea name="message" required minLength={3} maxLength={4000} rows={5} /></label>
             {status === 'failed' && <p className="form-error" role="alert">We couldn’t send your inquiry. Your entries are still here. Please try again.</p>}
             <button className="btn btn-primary" type="submit">{status === 'sending' ? 'Sending inquiry…' : 'Send inquiry'} <ArrowUpRight size={17} /></button>

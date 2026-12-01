@@ -36,3 +36,9 @@ export const aiServices = [
     ],
   },
 ] as const;
+
+export type AiServiceSlug = (typeof aiServices)[number]['slug'];
+
+export function findAiService(slug: unknown) {
+  return aiServices.find(service => service.slug === slug);
+}
